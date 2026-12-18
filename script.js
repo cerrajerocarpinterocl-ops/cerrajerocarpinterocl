@@ -1,18 +1,73 @@
 'use strict';
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const menu=$('#menuToggle'), nav=$('#navLinks');
-function closeMenu(){nav.classList.remove('active');menu.setAttribute('aria-expanded','false');}
-menu.addEventListener('click',()=>{const open=nav.classList.toggle('active');menu.setAttribute('aria-expanded',String(open));});
-nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('active')){closeMenu();menu.focus();}});
-document.addEventListener('click',e=>{if(!e.target.closest('.navbar'))closeMenu();});
-$('#year').textContent=new Date().getFullYear();
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-if('IntersectionObserver' in window&&!reduced.matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}}),{threshold:0.08});$$('.reveal').forEach(el=>observer.observe(el));document.body.classList.add('motion');}
-const sections=$$('main section[id]');let pending=false;
-function update(){const max=document.documentElement.scrollHeight-innerHeight;$('.progress').style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`;let current=sections[0];for(const section of sections){if(section.getBoundingClientRect().top<=150)current=section;}$$('.nav-links a').forEach(a=>{if(a.hash==='#'+current.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});pending=false;}
-addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(update);}},{passive:true});addEventListener('resize',update);update();
-const hero=$('.hero'),art=$('.hero-art');hero.addEventListener('pointermove',e=>{if(reduced.matches||e.pointerType!=='mouse')return;const r=hero.getBoundingClientRect();art.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5)*24+'px');art.style.setProperty('--my',((e.clientY-r.top)/r.height-.5)*24+'px');});hero.addEventListener('pointerleave',()=>{art.style.setProperty('--mx','0px');art.style.setProperty('--my','0px');});
-$$('[data-service]').forEach(a=>a.addEventListener('click',()=>{$('#service').value=a.dataset.service;}));
-$$('[data-commune]').forEach(a=>a.addEventListener('click',()=>{$('#commune').value=a.dataset.commune==='Otra comuna'?'':a.dataset.commune;}));
-$('#quoteForm').addEventListener('submit',e=>{e.preventDefault();const fields=['name','phone','service','commune','urgency','message'];const v=Object.fromEntries(fields.map(k=>[k,$('#'+k).value.trim()]));for(const k of fields.slice(0,4)){if(!v[k]){$('#'+k).focus();return;}}const msg=`Hola, quisiera cotizar un servicio con Cerrajero Carpintero.\nNombre: ${v.name}\nTeléfono: ${v.phone}\nServicio: ${v.service}\nComuna: ${v.commune}\nUrgencia: ${v.urgency}\nDetalle: ${v.message||'Sin detalle adicional'}`;location.href='https://wa.me/56935285965?text='+encodeURIComponent(msg);});
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const nav = $('#navLinks'), menu = $('#menuToggle');
+function closeMenu() {
+  nav.classList.remove('active');
+  menu.setAttribute('aria-expanded', 'false');
+  menu.setAttribute('aria-label', 'Abrir menú');
+}
+menu.addEventListener('click', () => {
+  const open = nav.classList.toggle('active');
+  menu.setAttribute('aria-expanded', String(open));
+  menu.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+});
+nav.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && nav.classList.contains('active')) {
+    closeMenu(); menu.focus();
+  }
+});
+document.addEventListener('click', e => { if (!e.target.closest('.header')) closeMenu(); });
+$('#year').textContent = new Date().getFullYear();
+const navSections = $$('.nav-links a').map(a => $(a.hash));
+let ticking = false;
+function updateScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $('.progress').style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) + ')';
+  let current = navSections[0];
+  for (const section of navSections) if (section.getBoundingClientRect().top <= 140) current = section;
+  for (const a of $$('.nav-links a')) {
+    if (a.hash === '#' + current.id) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+  }
+  ticking = false;
+}
+addEventListener('scroll', () => {
+  if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); }
+}, {passive: true});
+addEventListener('resize', updateScroll);
+updateScroll();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const hero = $('.hero'), photo = $('.hero-photo');
+hero.addEventListener('pointermove', e => {
+  if (reduced.matches || e.pointerType !== 'mouse') return;
+  const rect = hero.getBoundingClientRect();
+  photo.style.setProperty('--pan', ((e.clientX - rect.left) / rect.width - 0.5) * 12 + 'px');
+});
+hero.addEventListener('pointerleave', () => photo.style.setProperty('--pan', '0px'));
+$$('[data-service]').forEach(a => a.addEventListener('click', () => {
+  $('#quickService').value = a.dataset.service;
+  $('#contactService').value = a.dataset.service;
+}));
+$$('[data-commune]').forEach(a => a.addEventListener('click', () => {
+  $('#quickCommune').value = a.dataset.commune;
+  $('#contactCommune').value = a.dataset.commune === 'Otra comuna' ? '' : a.dataset.commune;
+}));
+function whatsapp(message) {
+  window.location.assign('https://wa.me/56935285965?text=' + encodeURIComponent(message));
+}
+$('#quickForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const values = new FormData(e.currentTarget);
+  whatsapp(['Hola, quisiera cotizar un servicio con Cerrajero Carpintero.', 'Servicio: ' + values.get('service'), 'Comuna: ' + values.get('commune'), 'Urgencia: ' + values.get('urgency')].join('\n'));
+});
+$('#contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const values = new FormData(e.currentTarget);
+  const val = key => String(values.get(key) || '').trim();
+  for (const key of ['name','phone','service','commune']) if (!val(key)) {
+    e.currentTarget.elements[key].focus(); return;
+  }
+  whatsapp(['Hola, quisiera cotizar un servicio con Cerrajero Carpintero.', 'Nombre: ' + val('name'), 'Teléfono: ' + val('phone'), 'Servicio: ' + val('service'), 'Comuna: ' + val('commune'), 'Detalle: ' + (val('message') || 'Sin detalle adicional')].join('\n'));
+});
