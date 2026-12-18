@@ -1,35 +1,75 @@
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
+'use strict';
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const nav = $('#navLinks'), menu = $('#menuToggle');
+function closeMenu() {
+  nav.classList.remove('active');
+  menu.setAttribute('aria-expanded', 'false');
+  menu.setAttribute('aria-label', 'Abrir menú');
+}
+menu.addEventListener('click', () => {
+  const open = nav.classList.toggle('active');
+  menu.setAttribute('aria-expanded', String(open));
+  menu.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+});
+nav.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && nav.classList.contains('active')) {
+    closeMenu(); menu.focus();
+  }
+});
+document.addEventListener('click', e => { if (!e.target.closest('.header')) closeMenu(); });
+$('#year').textContent = new Date().getFullYear();
+const navSections = $$('.nav-links a').map(a => $(a.hash));
+let ticking = false;
+function updateScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $('.progress').style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) + ')';
+  let current = navSections[0];
+  for (const section of navSections) if (section.getBoundingClientRect().top <= 140) current = section;
+  for (const a of $$('.nav-links a')) {
+    if (a.hash === '#' + current.id) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+  }
+  ticking = false;
+}
+addEventListener('scroll', () => {
+  if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); }
+}, {passive: true});
+addEventListener('resize', updateScroll);
+updateScroll();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const hero = $('.hero'), photo = $('.hero-photo');
+hero.addEventListener('pointermove', e => {
+  if (reduced.matches || e.pointerType !== 'mouse') return;
+  const rect = hero.getBoundingClientRect();
+  photo.style.setProperty('--pan', ((e.clientX - rect.left) / rect.width - 0.5) * 12 + 'px');
+});
+hero.addEventListener('pointerleave', () => photo.style.setProperty('--pan', '0px'));
+$$('[data-service]').forEach(a => a.addEventListener('click', () => {
+  $('#quickService').value = a.dataset.service;
+  $('#contactService').value = a.dataset.service;
+}));
+$$('[data-commune]').forEach(a => a.addEventListener('click', () => {
+  $('#quickCommune').value = a.dataset.commune;
+  $('#contactCommune').value = a.dataset.commune === 'Otra comuna' ? '' : a.dataset.commune;
+}));
+function whatsapp(message) {
+  window.location.assign('https://wa.me/56935285965?text=' + encodeURIComponent(message));
+}
+$('#quickForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const values = new FormData(e.currentTarget);
+  whatsapp(['Hola, quisiera cotizar un servicio con Cerrajero Carpintero.', 'Servicio: ' + values.get('service'), 'Comuna: ' + values.get('commune'), 'Urgencia: ' + values.get('urgency')].join('\n'));
+});
+$('#contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const values = new FormData(e.currentTarget);
+  const val = key => String(values.get(key) || '').trim();
+  for (const key of ['name','phone','service','commune']) if (!val(key)) {
+    e.currentTarget.elements[key].focus(); return;
+  }
+  whatsapp(['Hola, quisiera cotizar un servicio con Cerrajero Carpintero.', 'Nombre: ' + val('name'), 'Teléfono: ' + val('phone'), 'Servicio: ' + val('service'), 'Comuna: ' + val('commune'), 'Detalle: ' + (val('message') || 'Sin detalle adicional')].join('\n'));
+});
 
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
-
-*/
-@font-face{font-family:"DM Sans";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff;base64,d09GRgABAAAAAEBgABAAAAAAcXAABAEGAAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAAsCAAAAIMAAAC6CvoIREdQT1MAACyMAAARIQAAIpCRsKCOR1NVQgAAPbAAAAJbAAAF2EceVBtPUy8yAAAo7AAAAEsAAABgYHr14VNUQVQAAEAMAAAAUwAAAF5XFkHvY21hcAAAKTgAAAFvAAAB5KtCS+NnYXNwAAAsAAAAAAgAAAAIAAAAEGdseWYAAAFsAAAjAAAAO7KlVlxgaGVhZAAAJogAAAA2AAAANiRLl2NoaGVhAAAozAAAACAAAAAkB+wC3GhtdHgAACbAAAACDAAAA/D2HyjRbG9jYQAAJIwAAAH6AAAB+uB/0OxtYXhwAAAkbAAAAB0AAAAgAQwAxm5hbWUAACqwAAABOQAAAk46NVvKcG9zdAAAK+wAAAATAAAAIP+fADJwcmVwAAAqqAAAAAcAAAAHaAaMhXicrXsJeBvVtfDckW0Zx3Gs2LIs27KWsTXat9FoJEuybGu35FXyEtuJk9ghzkLY2jotBcJjp6WhQJukQEIIry1L/7Y00I8277G0hfIeP0tb4G8Jpe2jJEDYytJQ4vE7d2YsK3Zoyvf9JpqRzr33bPfcs9x7IUiimSDIr5BHCDmxgiAuRgyiZG4Zx+lVzYhcg9CaF15srkfhevLIXIzMzf3gcCxGzM+Lo2SHyowEIggY+zfiL8Qi/JoC/APil0XwbQX4e8TTxJnwvH8anicL8A+J14rg4wX4R8Sj8BakkA2DFKuIGiyFXln4T+FGII2yGe1G9/CvIhk/h/T81/h9NgpFyCPRv3fNRcnZuesPRKOAgsgAMhvgqSGaiFbApGA8dXXK2rIyOddM4jdFM
-@font-face{font-family:"DM Sans";font-style:normal;font-weight:700;font-display:swap;src:url(data:font/woff;base64,d09GRgABAAAAAEDwABAAAAAAcTgABAEGAAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAAszAAAAIIAAAC6CzcIREdQT1MAAC1QAAAQ7QAAIpCVLqeNR1NVQgAAPkAAAAJbAAAF2EceVBtPUy8yAAAptAAAAEwAAABgYab15FNUQVQAAECcAAAAUQAAAFpXFUBbY21hcAAAKgAAAAFvAAAB5KtCS+NnYXNwAAAsxAAAAAgAAAAIAAAAEGdseWYAAAFsAAAjtgAAO5jxlVPHaGVhZAAAJ0AAAAA2AAAANiTil1poaGVhAAAplAAAACAAAAAkCIIDTWhtdHgAACd4AAACGwAAA/AVIic5bG9jYQAAJUQAAAH6AAAB+t3+zmhtYXhwAAAlJAAAAB0AAAAgAQwAxm5hbWUAACt4AAABNgAAAjY3e1h3cG9zdAAALLAAAAATAAAAIP+fADJwcmVwAAArcAAAAAcAAAAHaAaMhXicrXsJfFTV+eg9d0iG7JnMTGZJZr2zZJLMemefzCSZZJKQhCyEkAQChDWBJBAaSEBZRJBU64aiYIut1qW1iq3PYqtSW9uffbbPvmr//Vut6N/1FVeoKH+K5s77zrk3k4Gg1N97wL0z851zvvNt51vOOVA0VUxR9KP0CUpM5VDUOGKljMgtsgYMimJE3ZW85VfPaExoLUOfmK6njdNv/GDDhmSSHyN6JtNCIYqCkZ9SH1NUCn5XCn6W+nMafE8Kfob6n2nwWTz/vAjPiyn4ZzBiFj6Wgn9OPQ6fhAfR1cBDASXFPBjkBjkrZ+BtkLgR8CIvRtvRx9xnn3yCcrlR7llREDXTJ4afHHpumO6efnhqaAgQUAlAtRiwSKlSygx4JAZPcbFclpkpDmhp/
-@font-face{font-family:"Manrope";font-style:normal;font-weight:700;font-display:swap;src:url(data:font/woff;base64,d09GRgABAAAAAEHkAA8AAAAAgAgABIFIAAAAAAAAAAAAAAAAAAAAAAAAAABHUE9TAAAz6AAACeIAAB3MN+DJ0kdTVUIAAD3MAAAD8AAACEDRNangT1MvMgAAMRwAAABMAAAAYG/1Dt1TVEFUAABBvAAAACgAAAAqeZprSWNtYXAAADFoAAABbwAAAd5ttI0tZ2FzcAAAM+AAAAAIAAAACAAAABBnbHlmAAABWAAAKxsAAE4wai8XPGhlYWQAAC6UAAAANgAAADYqNxy5aGhlYQAAMPgAAAAhAAAAJBDuD4dobXR4AAAuzAAAAiwAAAQAhCR1imxvY2EAACyQAAACAgAAAgK+5KtjbWF4cAAALHQAAAAbAAAAIAEXAL9uYW1lAAAy4AAAAOkAAAGyJtBBWXBvc3QAADPMAAAAEwAAACD/nwAycHJlcAAAMtgAAAAHAAAAB2gGjIV4nLV8B1xUx/bwnbl3d620BRYVlrLAAkpdlkVAkA4iXSl2BGzYFTGCCipCFBEsKNZF1ERNTCzRqEFNr6Y8jTHPJAbIS4waA4bExg7fzNy7uChgkt//U3a5ZeacM+ecOW1mYCDjwjAiC5GWkTD9GWYRsAcKoAJStb2FC/gAZIEPHqAcPzRTBNtE2kdTRAMetQH/xkaG5ftJXsVX/RljhglVSFXAoDcrPb3jdHvhUzDEgWDhg9RuIS1hxIwRY4YhYQgKpcQQGHAGpp8As8aarcj+WYiB6P3jxx++3wUqJ0BVYPgSTJ8Uw1WrLOzxpwuVzHe6su90vz4NNPo7/O/hmS4guxkzq5JSUApgL7VX28OhO0/vhKoHaJYa5TwgMD/WDeAHjSoxgRiSSPt4eyd1fcwwlCGMglFiWA7OzmpfPz+Vj
+    
