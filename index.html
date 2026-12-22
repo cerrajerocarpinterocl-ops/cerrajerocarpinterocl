@@ -305,6 +305,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     animation:none!important;transition:none!important;transform:none!important;translate:none!important;rotate:none!important;scale:none!important;opacity:1!important;
   }
 }
+
+/* Correo de ventas: enlaces de contacto y pie de página. */
+.sales-email{display:block;width:fit-content;max-width:100%;margin:18px 0;color:#ff9e36;font-weight:700;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:4px}.footer-contacts{display:grid;gap:6px;overflow-wrap:anywhere;min-width:0}.footer-contacts a:last-child{color:#ff9e36}.footer-inner{flex-wrap:wrap}
 </style>
 
 </head>
@@ -386,11 +389,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div></div></section>
 <section class="content-section alternate" id="cobertura"><div class="container split"><div><span class="eyebrow">Cobertura en Santiago</span><h2>Estamos listos para ayudarte.</h2><p>Selecciona tu comuna para consultar disponibilidad y coordinar un servicio a domicilio.</p><a class="button outline" href="https://maps.app.goo.gl/KPKJyZbxpvHvhkio9?g_st=ipc" target="_blank" rel="noopener noreferrer">Ver ubicación en Google Maps ↗</a></div><div class="communes"><a href="#cotizador" data-commune="Las Condes">Las Condes →</a><a href="#cotizador" data-commune="Providencia">Providencia →</a><a href="#cotizador" data-commune="Santiago Centro">Santiago Centro →</a><a href="#cotizador" data-commune="Ñuñoa">Ñuñoa →</a><a href="#cotizador" data-commune="La Reina">La Reina →</a><a href="#cotizador" data-commune="Vitacura">Vitacura →</a><a href="#cotizador" data-commune="Otra comuna">Otra comuna →</a></div></div></section>
 <section class="content-section" id="nosotros"><div class="container split"><div><span class="eyebrow">Nosotros</span><h2>La seguridad comienza con la confianza.</h2><p>En Cerrajero Carpintero buscamos resolver cada necesidad con atención profesional, comunicación clara y una solución adaptada a tu propiedad.</p><a class="button outline" href="https://maps.app.goo.gl/KPKJyZbxpvHvhkio9?g_st=ipc" target="_blank" rel="noopener noreferrer">Conoce nuestro perfil en Google Maps ↗</a></div><div class="faq" id="faq"><h3>Preguntas frecuentes</h3><details><summary>¿Atienden urgencias?</summary><p>Recibimos solicitudes 24/7. Contáctanos para confirmar disponibilidad y tiempo estimado de atención.</p></details><details><summary>¿Puedo enviar fotos del problema?</summary><p>Sí. Envía tus fotos o videos por WhatsApp para orientar mejor la cotización.</p></details><details><summary>¿Trabajan con puertas de madera?</summary><p>Sí, realizamos reparaciones, ajustes e instalaciones de puertas, marcos y bisagras.</p></details></div></div></section>
-<section class="content-section alternate" id="contacto"><div class="container split"><div><span class="eyebrow">Contacto</span><h2>Hablemos de tu próximo servicio.</h2><p>Atención por llamada y WhatsApp, las 24 horas.</p><a class="contact-link" href="tel:+56935285965">+56 9 3528 5965</a><a class="button whatsapp" href="https://wa.me/56935285965">Escríbenos por WhatsApp</a><p><a href="https://maps.app.goo.gl/KPKJyZbxpvHvhkio9?g_st=ipc" target="_blank" rel="noopener noreferrer">Cómo llegar en Google Maps ↗</a></p></div>
-<form class="full-form" id="contactForm"><h3>Solicita una cotización detallada</h3><label>Nombre<input name="name" autocomplete="name" required></label><label>Teléfono<input name="phone" autocomplete="tel" type="tel" required></label><label>Servicio<input name="service" id="contactService" required placeholder="Ej. Cambio de cerraduras"></label><label>Comuna<input name="commune" id="contactCommune" required autocomplete="address-level2"></label><label>Detalle<textarea name="message" rows="3" placeholder="Cuéntanos qué necesitas"></textarea></label><button class="button primary" type="submit">Continuar por WhatsApp →</button><p class="form-note">Se abrirá WhatsApp con tu solicitud. Confirma allí el envío.</p><noscript><a href="https://wa.me/56935285965">Enviar consulta directamente por WhatsApp</a></noscript></form>
+<section class="content-section alternate" id="contacto"><div class="container split"><div><span class="eyebrow">Contacto</span><h2>Hablemos de tu próximo servicio.</h2><p>Atención por llamada y WhatsApp, las 24 horas. También puedes escribirnos a nuestro correo de ventas.</p><a class="contact-link" href="tel:+56935285965">+56 9 3528 5965</a><a class="button whatsapp" href="https://wa.me/56935285965">Escríbenos por WhatsApp</a><a class="sales-email" href="mailto:ventas@cerrajerocarpintero.cl?subject=Consulta%20de%20servicio">ventas@cerrajerocarpintero.cl</a><p><a href="https://maps.app.goo.gl/KPKJyZbxpvHvhkio9?g_st=ipc" target="_blank" rel="noopener noreferrer">Cómo llegar en Google Maps ↗</a></p></div>
+<form class="full-form" id="contactForm"><h3>Solicita una cotización detallada</h3><label>Nombre<input name="name" autocomplete="name" required></label><label>Teléfono<input name="phone" autocomplete="tel" type="tel" required></label><label>Servicio<input name="service" id="contactService" required placeholder="Ej. Cambio de cerraduras"></label><label>Comuna<input name="commune" id="contactCommune" required autocomplete="address-level2"></label><label>Detalle<textarea name="message" rows="3" placeholder="Cuéntanos qué necesitas"></textarea></label><button class="button primary" type="submit" name="channel" value="whatsapp">Continuar por WhatsApp →</button><button class="button outline" type="submit" name="channel" value="email">Enviar cotización por correo ↗</button><p class="form-note">Elige WhatsApp o correo. Se abrirá la aplicación correspondiente con tu solicitud preparada para que confirmes el envío.</p><noscript><a href="https://wa.me/56935285965">Enviar consulta directamente por WhatsApp</a> · <a href="mailto:ventas@cerrajerocarpintero.cl">Escribir al correo de ventas</a></noscript></form>
 </div></section>
 </main>
-<footer><div class="container footer-inner"><a class="brand" href="#inicio" aria-label="Cerrajero Carpintero, inicio"><span class="brand-image" aria-hidden="true"></span></a><p>© <span id="year">2026</span> Cerrajero Carpintero · Santiago, Chile</p><a href="tel:+56935285965">+56 9 3528 5965</a></div></footer>
+<footer><div class="container footer-inner"><a class="brand" href="#inicio" aria-label="Cerrajero Carpintero, inicio"><span class="brand-image" aria-hidden="true"></span></a><p>© <span id="year">2026</span> Cerrajero Carpintero · Santiago, Chile</p><div class="footer-contacts"><a href="tel:+56935285965">+56 9 3528 5965</a><a href="mailto:ventas@cerrajerocarpintero.cl">ventas@cerrajerocarpintero.cl</a></div></div></footer>
 <div class="mobile-contact"><a href="tel:+56935285965">Llamar ahora</a><a href="https://wa.me/56935285965">WhatsApp</a></div>
 <script>'use strict';
 const $ = selector => document.querySelector(selector);
@@ -556,7 +559,14 @@ $('#contactForm').addEventListener('submit', e => {
   for (const key of ['name','phone','service','commune']) if (!val(key)) {
     e.currentTarget.elements[key].focus(); return;
   }
-  whatsapp(['Hola, quisiera cotizar un servicio con Cerrajero Carpintero.', 'Nombre: ' + val('name'), 'Teléfono: ' + val('phone'), 'Servicio: ' + val('service'), 'Comuna: ' + val('commune'), 'Detalle: ' + (val('message') || 'Sin detalle adicional')].join('\n'));
+  const lines = ['Hola, quisiera cotizar un servicio con Cerrajero Carpintero.', 'Nombre: ' + val('name'), 'Teléfono: ' + val('phone'), 'Servicio: ' + val('service'), 'Comuna: ' + val('commune'), 'Detalle: ' + (val('message') || 'Sin detalle adicional')];
+  if (e.submitter && e.submitter.value === 'email') {
+    const subject = 'Solicitud de cotización - ' + val('service');
+    const emailUrl = 'mailto:ventas@cerrajerocarpintero.cl?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\r\n'));
+    window.location.assign(emailUrl);
+  } else {
+    whatsapp(lines.join('\n'));
+  }
 });
 </script>
 </body>
